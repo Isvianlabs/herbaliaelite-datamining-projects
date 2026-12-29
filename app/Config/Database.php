@@ -194,10 +194,18 @@ class Database extends Config
     {
         parent::__construct();
 
-        $this->default['hostname'] = env('database.default.hostname', '127.0.0.1');
-        $this->default['username'] = env('database.default.username', 'root');
-        $this->default['password'] = env('database.default.password', '');
-        $this->default['database'] = env('database.default.database', 'herbalia_elite');
+                if (getenv('DB_SSL')) {
+            $this->default['encrypt'] = [
+                'ssl_ca'     => '/etc/ssl/certs/ca-certificates.crt',
+                'ssl_verify' => true,
+            ];
+        }
+
+        $this->default['hostname'] = env('database_default_hostname', env('database.default.hostname', '127.0.0.1'));
+        $this->default['username'] = env('database_default_username', env('database.default.username', 'root'));
+        $this->default['password'] = env('database_default_password', env('database.default.password', ''));
+        $this->default['database'] = env('database_default_database', env('database.default.database', 'herbalia_elite'));
+        $this->default['port']     = (int) env('database_default_port', env('database.default.port', 3306));
 
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
