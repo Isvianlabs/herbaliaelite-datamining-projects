@@ -72,7 +72,7 @@ foreach ($clusterNames as $tier) {
                     </div>
                 <?php endforeach; ?>
             </div>
-            <?php if ($latestRun): ?><p class="mt-6 border-t border-[#2b2722] pt-4 text-xs text-stone-500">Terakhir dijalankan: <?= esc($latestRun['run_at']) ?> · <?= number_format((int) $latestRun['member_count']) ?> member</p><?php endif; ?>
+            <?php if ($latestRun): ?><p class="mt-6 border-t border-[#2b2722] pt-4 text-xs text-stone-500">Terakhir dijalankan: <?= esc(\CodeIgniter\I18n\Time::parse($latestRun['run_at'], 'UTC')->setTimezone('Asia/Jakarta')->format('d-m-Y H:i:s')) ?> WIB> · <?= number_format((int) $latestRun['member_count']) ?> member</p><?php endif; ?>
         </article>
     </section>
 
