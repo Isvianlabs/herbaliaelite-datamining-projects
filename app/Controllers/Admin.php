@@ -64,7 +64,7 @@ class Admin extends BaseController
         return $this->runMining('/api/run-fpgrowth', 'FP-Growth');
     }
 
-    private function runMining(string $endpoint, string $label)
+        private function runMining(string $endpoint, string $label)
     {
         try {
             $client = service('curlrequest', [
@@ -80,6 +80,8 @@ class Admin extends BaseController
             if (! \is_array($payload)) {
                 return redirect()->back()->with('error', 'Layanan data mining mengembalikan respons yang tidak valid.');
             }
+
+            unset($payload['clusters']);
 
             return redirect()->to('/admin/dashboard')
                 ->with('success', $label . ' berhasil dijalankan.')
