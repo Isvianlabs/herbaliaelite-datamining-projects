@@ -33,21 +33,38 @@
             <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-400 text-stone-950"><span class="material-symbols-outlined">spa</span></span>
             <span><strong class="block font-display text-sm text-stone-50">Herbalia Elite</strong><small class="text-xs text-stone-500"><?= $currentRole === 'admin' ? 'Admin & Data Mining' : 'Wellness Member Portal' ?></small></span>
         </a>
-        <nav class="hidden items-center gap-1 md:flex">
-            <?php if ($currentRole === 'admin'): ?>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('admin/dashboard') ?>">Dashboard</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('admin/members') ?>">Member</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('admin/products') ?>">Produk</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('admin/transactions') ?>">Transaksi</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('admin/bonuses') ?>">Bonus</a>
-            <?php else: ?>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('member/dashboard') ?>">Rewards</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('member/store') ?>">Store</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('member/network') ?>">Jaringan</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-stone-300 hover:bg-[#181613]" href="<?= site_url('member/orders') ?>">Belanja</a>
-                <a class="rounded-lg px-3 py-2 text-sm text-amber-300 hover:bg-[#181613]" href="<?= site_url('member/cart') ?>"><span class="material-symbols-outlined">shopping_bag</span> <?= (int) (array_sum(session()->get('cart') ?? [])) ?></a>
-            <?php endif; ?>
-        </nav>
+            <nav class="hidden items-center gap-1 md:flex">
+                <?php
+                $menu = $currentRole === 'admin'
+                    ? [
+                        'Dashboard' => ['admin/dashboard'],
+                        'Member'    => ['admin/members'],
+                        'Produk'    => ['admin/products'],
+                        'Transaksi' => ['admin/transactions'],
+                        'Bonus'     => ['admin/bonuses'],
+                    ]
+                    : [
+                        'Rewards'  => ['member/dashboard'],
+                        'Store'    => ['member/store', 'member/product/*'],
+                        'Jaringan' => ['member/network'],
+                        'Belanja'  => ['member/orders'],
+                    ];
+                ?>
+                <?php foreach ($menu as $label => $paths): ?>
+                    <?php
+                    $active = false;
+                    foreach ($paths as $path) {
+                        $active = $active || url_is($path);
+                    }
+                    ?>
+                    <a class="rounded-lg px-3 py-2 text-sm <?= $active ? 'bg-amber-400/10 font-semibold text-amber-300' : 'text-stone-300 hover:bg-[#181613]' ?>"
+                    href="<?= site_url($paths[0]) ?>" <?= $active ? 'aria-current="page"' : '' ?>><?= esc($label) ?></a>
+                <?php endforeach; ?>
+
+                <?php if ($currentRole !== 'admin'): ?>
+                    <a class="rounded-lg px-3 py-2 text-sm text-amber-300 <?= url_is('member/cart') ? 'bg-amber-400/10 font-semibold' : 'hover:bg-[#181613]' ?>" href="<?= site_url('member/cart') ?>"><span class="material-symbols-outlined">shopping_bag</span> <?= (int) (array_sum(session()->get('cart') ?? [])) ?></a>
+                <?php endif; ?>
+            </nav>
         <div class="flex items-center gap-3">
             <span class="hidden text-sm text-stone-300 sm:block"><?= esc(session()->get('name')) ?></span>
             <form method="post" action="<?= site_url('logout') ?>"><?= csrf_field() ?><button class="rounded-lg border border-[#39342d] px-3 py-2 text-xs text-stone-300 hover:border-amber-400 hover:text-amber-300" type="submit">Keluar</button></form>
