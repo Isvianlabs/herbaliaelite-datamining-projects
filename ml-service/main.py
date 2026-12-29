@@ -29,6 +29,10 @@ DB_CONFIG = {
     "autocommit": False,
 }
 
+if os.getenv("DB_SSL"):
+    import certifi
+    DB_CONFIG.update(ssl_ca=certifi.where(), ssl_verify_cert=True, ssl_verify_identity=True)
+
 
 def get_connection() -> pymysql.connections.Connection:
     return pymysql.connect(**DB_CONFIG)
